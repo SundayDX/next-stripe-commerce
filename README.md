@@ -1,36 +1,67 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Next Stripe Commerce
 
-## Getting Started
+A Next.js storefront scaffold for a fully branded checkout page using Stripe
+Payment Element.
 
-First, run the development server:
+## Stack
+
+- Next.js App Router
+- TypeScript
+- Tailwind CSS
+- Stripe Payment Element
+- Stripe webhook route
+
+## Local Setup
 
 ```bash
+npm install
+cp .env.example .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Add your Stripe test keys to `.env.local`:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=your_publishable_key
+STRIPE_SECRET_KEY=your_secret_key
+STRIPE_WEBHOOK_SECRET=your_webhook_signing_secret
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Then open `http://localhost:3000`.
 
-## Learn More
+## Starting Another Store
 
-To learn more about Next.js, take a look at the following resources:
+Use this repository as the baseline for new storefronts:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+git clone /root/next-stripe-commerce new-store-name
+cd new-store-name
+cp .env.example .env.local
+npm install
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+For each new store, update the product data in `src/lib/products.ts`, change
+the brand text in the shared components, set that store's Stripe keys in
+`.env.local`, and run it on a separate port or service name.
 
-## Deploy on Vercel
+## Current Checkout Flow
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. `/checkout` renders a branded checkout page.
+2. The client posts cart line IDs to `/api/create-payment-intent`.
+3. The API recalculates prices server-side from `src/lib/products.ts`.
+4. Stripe returns a PaymentIntent `client_secret`.
+5. Payment Element collects payment details on your domain.
+6. Stripe sends final payment status to `/api/webhooks/stripe`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Development Notes
+
+- Replace `src/lib/products.ts` with Supabase or another database when the real
+  catalog is ready.
+- Do not trust prices submitted from the browser. Keep final pricing on the
+  server.
+- Treat webhook events as the source of truth for paid orders.
+- Use Stripe CLI for local webhook testing:
+
+```bash
+stripe listen --forward-to localhost:3000/api/webhooks/stripe
+```
