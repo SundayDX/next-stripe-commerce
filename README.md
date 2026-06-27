@@ -44,6 +44,36 @@ For each new store, update the product data in `src/lib/products.ts`, change
 the brand text in the shared components, set that store's Stripe keys in
 `.env.local`, and run it on a separate port or service name.
 
+## Docker Deployment
+
+Build the production image with the public Stripe key available at build time:
+
+```bash
+docker build \
+  --build-arg NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=your_publishable_key \
+  -t next-stripe-commerce:latest .
+```
+
+Run the container with server-side Stripe secrets injected at runtime:
+
+```bash
+docker run -d \
+  --name next-stripe-commerce \
+  --restart unless-stopped \
+  -p 3000:3000 \
+  -e NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=your_publishable_key \
+  -e STRIPE_SECRET_KEY=your_secret_key \
+  -e STRIPE_WEBHOOK_SECRET=your_webhook_signing_secret \
+  next-stripe-commerce:latest
+```
+
+You can also copy `docker-compose.example.yml` to `docker-compose.yml`, set the
+environment variables in your shell or deployment system, and run:
+
+```bash
+docker compose up -d --build
+```
+
 ## Current Checkout Flow
 
 1. `/checkout` renders a branded checkout page.

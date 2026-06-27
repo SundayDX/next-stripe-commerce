@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   assetPrefix: "/commerce-assets",
+  output: "standalone",
   async headers() {
     return [
       {
